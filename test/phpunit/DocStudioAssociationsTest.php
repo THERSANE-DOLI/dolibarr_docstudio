@@ -169,6 +169,42 @@ class DocStudioAssociationsTest extends TestCase
 	}
 
 	/**
+	 * Files of DoliTalk: read only, never the office server nor the desktop Office, the parameters of DoliTalk kept
+	 *
+	 * @return void
+	 */
+	public function testDoliTalkViewers()
+	{
+		global $db;
+
+		dol_include_once('/docstudio/class/actions_docstudio.class.php');
+		$registry = new DocStudio($db);
+		if (!isModEnabled('docstudio') || $registry->getProvider('dolitalk') === null) {
+			$this->markTestSkipped('Needs DoliTalk on the test database');
+		}
+		$viewers = function ($ext, array $params) use ($db) {
+			$hooks = new ActionsDocStudio($db);
+			$object = null;
+			$action = '';
+			$hm = null;
+			$hooks->dolitalkFileViewers(array('params' => $params, 'file' => array('name' => 'a.'.$ext, 'extension' => $ext, 'size' => 1000)), $object, $action, $hm);
+
+			return $hooks->results['dolitalkFileViewers'] ?? array();
+		};
+		$pdf = $viewers('pdf', array('c' => 12, 'file' => 34, 'other' => 'x'));
+		$this->assertContains('pdf', array_column($pdf, 'code'));
+		$url = $pdf[array_search('pdf', array_column($pdf, 'code'))]['url'];
+		$this->assertStringContainsString('/docstudio/view.php?source=dolitalk&c=12&file=34&viewer=pdf&embed=2', $url);
+		$this->assertStringNotContainsString('other', $url);
+		$office = array_column($viewers('xlsx', array('element' => 'societe', 'id' => 5, 'key' => '1.abc', 'file' => 7)), 'code');
+		foreach (array('wopi', 'wopiedit', 'desktop', 'desktopedit') as $code) {
+			$this->assertNotContains($code, $office);
+		}
+		// Nothing without the parameters of a file
+		$this->assertSame(array(), $viewers('pdf', array()));
+	}
+
+	/**
 	 * Codes reserved for the handlers cannot be used by a viewer
 	 *
 	 * @return void

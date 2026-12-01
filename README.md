@@ -22,6 +22,8 @@ View the documents of Dolibarr without leaving it.
 - Office installed on the computer (optional): « Open in Excel, Word, PowerPoint » by a signed address valid on
   that computer only (small WebDAV server `dav.php`), saved in place.
 - Same permissions as the download: a user who cannot download a file cannot view it.
+- Files of the conversations of DoliTalk, when it is installed: a click in a conversation opens them in the viewer
+  of DocStudio, read only (no office server: the thread of a card is checked with the session of the user).
 - Other modules can add viewers for other file types, and sources of files other than the documents of Dolibarr.
 
 ## Security

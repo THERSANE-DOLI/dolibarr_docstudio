@@ -1,5 +1,11 @@
 # CHANGELOG DOCSTUDIO FOR [DOLIBARR ERP & CRM](https://www.dolibarr.org)
 
+## 0.21
+
+- NEW: files of the conversations of DoliTalk opened in the viewers of DocStudio :   0.21.0
+  - source « dolitalk » over the read-only access of DoliTalk, rights checked again on every load
+  - no office server nor desktop Office for them
+
 ## 0.20
 
 - FIX: attachments of inbox opened with the viewer chosen for their type, not the best one :   0.20.1

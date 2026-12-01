@@ -105,6 +105,11 @@ class DocStudio
 		if (DocStudioInboxProvider::isAvailable()) {
 			$this->providers['inbox'] = array('class' => 'DocStudioInboxProvider', 'file' => '/docstudio/class/docstudioinboxprovider.class.php', 'module' => 'docstudio');
 		}
+		// Files of the conversations of DoliTalk, read only, when DoliTalk gives its read-only access
+		dol_include_once('/docstudio/class/docstudiotalkprovider.class.php');
+		if (DocStudioTalkProvider::isAvailable()) {
+			$this->providers['dolitalk'] = array('class' => 'DocStudioTalkProvider', 'file' => '/docstudio/class/docstudiotalkprovider.class.php', 'module' => 'docstudio');
+		}
 
 		$this->addViewer(array(
 			'code' => 'pdf',

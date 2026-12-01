@@ -139,6 +139,60 @@ class ActionsDocStudio extends CommonHookActions
 	}
 
 	/**
+	 * Viewers of DocStudio for a file of a conversation of DoliTalk. DoliTalk shows the page over its own one, with the
+	 * name, the download and the opening in a tab (embed=2), and opens the first viewer: the choice of the user, else of
+	 * the administrator. Read only: no editor, no office server nor desktop Office (no session there, see the provider).
+	 *
+	 * @param array{params:array<string,string|int>,file:array{name:string,extension:string,size:int}} $parameters
+	 * @param mixed       $object      Not used
+	 * @param string      $action      Not used
+	 * @param HookManager $hookmanager Hook manager
+	 * @return int                     0
+	 */
+	public function dolitalkFileViewers($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs, $user;
+
+		dol_include_once('/docstudio/class/docstudio.class.php');
+		if (!isModEnabled('docstudio') || empty($parameters['file']) || empty($parameters['params']) || !is_array($parameters['params'])) {
+			return 0;
+		}
+		$registry = new DocStudio($this->db);
+		if ($registry->getProvider('dolitalk') === null) {
+			return 0;
+		}
+		$langs->load('docstudio@docstudio');
+		$extension = strtolower((string) ($parameters['file']['extension'] ?? ''));
+		$viewers = $registry->getViewersFor($extension, (int) ($parameters['file']['size'] ?? 0));
+		$allowed = array_intersect_key($viewers, array_flip($registry->getUserChoices($extension)));
+		if (count($allowed)) {
+			$viewers = $allowed;
+		}
+		unset($viewers['wopi'], $viewers['wopiedit'], $viewers['desktop'], $viewers['desktopedit']);
+		$handler = $registry->getHandler($extension, $user);
+		if (isset($viewers[$handler])) {
+			$viewers = array($handler => $viewers[$handler]) + $viewers;
+		}
+		$params = array();
+		foreach (array('element', 'id', 'key', 'c', 'file') as $k) {
+			if (isset($parameters['params'][$k])) {
+				$params[$k] = $parameters['params'][$k];
+			}
+		}
+		$out = array();
+		foreach ($viewers as $code => $viewer) {
+			$out[] = array(
+				'code' => $code,
+				'label' => $viewer['label'],
+				'url' => DocStudio::buildUrl('view.php', 'dolitalk', $params).'&viewer='.rawurlencode($code).'&embed=2',
+			);
+		}
+		$this->results['dolitalkFileViewers'] = $out;
+
+		return 0;
+	}
+
+	/**
 	 * Add the « Open with DocStudio » links to the lists of documents of the page
 	 *
 	 * @param array<string,mixed> $parameters Hook metadatas (context, etc...)
